@@ -1,32 +1,46 @@
-#include "Student.h"
 #include "Aspirant.h"
-
-//EPIC VASYA`S EVOLUTION...
 
 int main()
 {
-	Student s1;
-	std::cout << "\Base student:\n";
-	s1.show();
+    Student st("Alex", 20, 88.5);
+    Aspirant asp("Max", 25, 95.4, "Engine in gamedev");
 
-	Aspirant a1;
-	std::cout << "\nBase aspirant:\n";
-	a1.show();
+    // SAVE
+    ofstream out("students.bin", ios::binary);
 
-	a1.setTopic("Subclass system");
-	std::cout << "\nAsperant + topic:\n";
-	a1.show();
+    if (!out)
+    {
+        cout << "File error!" << endl;
+        return 1;
+    }
 
-	//a1.setPIB(); if need uncoments
-	//a1.show();
+    st.save(out);
+    asp.save(out);
 
-	// Vasya poor student
-	Student s2("Vasya", "Poor", "Student");
-	std::cout << "\nVasya student:\n";
-	s2.show();
-	
-	//OMG! Vasya stand ASPIRANT! :)
-	Aspirant a2(std::move(s2), "Math");
-	std::cout << "\nOMG! Vasya stand aspirant!\n";
-	a2.show();
+    out.close();
+
+    // LOAD
+    Student st2;
+    Aspirant asp2;
+
+    ifstream in("students.bin", ios::binary);
+
+    if (!in)
+    {
+        cout << "File error!" << endl;
+        return 1;
+    }
+
+    st2.load(in);
+    asp2.load(in);
+
+    in.close();
+
+    // SHOW
+    cout << "Loaded student:" << endl;
+
+    st2.show();
+    cout << endl;
+    cout << "Loaded aspirant:" << endl;
+    asp2.show();
 }

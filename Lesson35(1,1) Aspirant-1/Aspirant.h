@@ -4,36 +4,40 @@
 
 class Aspirant : public Student
 {
-private:
+protected:
 
-    std::string topic;
-    static const unsigned short L = 30;
+    char topic[100];
 
 public:
 
-    Aspirant() : Aspirant("Unknown") {}
-
-    explicit Aspirant(std::string t) : 
-
-        Student(),
-        topic((t.empty() || t.length() > L) ? "Unknown" : t) {}
-
-    Aspirant(Student&& other, std::string t) : 
-
-        Student(std::move(other)),
-        topic((t.empty() || t.length() > L) ? "Unknown" : t) {}    
-
-    const std::string& getTopic() const { return topic; }
-
-    void setTopic(const std::string& t)
+    Aspirant()
     {
-        if (t.empty() || t.length() > L) return;
-        topic = t;
+        strcpy_s(topic, "NoTopic");
     }
 
-    void show() const
+    Aspirant(const char* n, int a, float g, const char* t) : Student(n, a, g)
+    {
+        strcpy_s(topic, t);
+    }
+
+    void show() const override
     {
         Student::show();
-        std::cout << "Topic: " << topic << "\n";
+
+        cout << "Topic: " << topic << endl;
+    }
+
+    void save(ofstream& out) override
+    {
+        Student::save(out);
+
+        out.write(topic, sizeof(topic));
+    }
+
+    void load(ifstream& in) override
+    {
+        Student::load(in);
+
+        in.read(topic, sizeof(topic));
     }
 };

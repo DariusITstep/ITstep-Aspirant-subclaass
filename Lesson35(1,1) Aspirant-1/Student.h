@@ -1,129 +1,54 @@
 #pragma once
 
-#include <string>
 #include <iostream>
+#include <fstream>
+
+using namespace std;
 
 class Student
 {
 protected:
 
-    std::string firstname;
-    std::string secondname;
-    std::string thirdname;
-
-    std::string city;
-    std::string country;
-
-    std::string colleg;
-    std::string major;
-
-    static const unsigned short MAX = 20;
+    char name[50];
+    int age;
+    float grade;
 
 public:
 
-    Student() : Student("Empty", "Empty", "Empty") {}
-
-    Student(std::string f, std::string s, std::string t) : 
-
-        firstname((f.empty() || f.length() > MAX) ? "Empty" : f),
-        secondname((s.empty() || s.length() > MAX) ? "Empty" : s),
-        thirdname((t.empty() || t.length() > MAX) ? "Empty" : t),
-        city("Empty"),
-        country("Empty"),
-        colleg("Empty"),
-        major("Empty") {}
-
-    Student(Student&& other) noexcept : 
-
-        firstname(std::move(other.firstname)),
-        secondname(std::move(other.secondname)),
-        thirdname(std::move(other.thirdname)),
-        city(std::move(other.city)),
-        country(std::move(other.country)),
-        colleg(std::move(other.colleg)),
-        major(std::move(other.major)) {}
-
-    const std::string& getFirstName() const { return firstname; }
-    const std::string& getSecondName() const { return secondname; }
-    const std::string& getThirdName() const { return thirdname; }
-    const std::string& getCity() const { return city; }
-    const std::string& getCountry() const { return country; }
-    const std::string& getColleg() const { return colleg; }
-    const std::string& getMajor() const { return major; }
-
-    void setFirstName(const std::string& f)
+    Student()
     {
-        if (f.empty() || f.length() > MAX) return;
-        firstname = f;
+        strcpy_s(name, "NoName");
+        age = 0;
+        grade = 0;
     }
 
-    void setSecondName(const std::string& s)
+    Student(const char* n, int a, float g)
     {
-        if (s.empty() || s.length() > MAX) return;
-        secondname = s;
+        strcpy_s(name, n);
+        age = a;
+        grade = g;
     }
 
-    void setThirdName(const std::string& t)
+    virtual ~Student() {}
+
+    virtual void show() const
     {
-        if (t.empty() || t.length() > MAX) return;
-        thirdname = t;
+        cout << "Name: " << name << endl;
+        cout << "Age: " << age << endl;
+        cout << "Grade: " << grade << endl;
     }
 
-    void setCity(const std::string& c)
+    virtual void save(ofstream& out)
     {
-        if (c.empty() || c.length() > MAX) return;
-        city = c;
+        out.write(name, sizeof(name));
+        out.write((char*)&age, sizeof(age));
+        out.write((char*)&grade, sizeof(grade));
     }
 
-    void setCountry(const std::string& c)
+    virtual void load(ifstream& in)
     {
-        if (c.empty() || c.length() > MAX) return;
-        country = c;
-    }
-
-    void setColleg(const std::string& c)
-    {
-        if (c.empty() || c.length() > MAX) return;
-        colleg = c;
-    }
-
-    void setMajor(const std::string& m)
-    {
-        if (m.empty() || m.length() > MAX) return;
-        major = m;
-    }
-
-    static bool validSTR(const std::string& b)
-    {
-        return (!b.empty() && b.length() <= MAX);
-    }
-
-    void setPIB()
-    {
-        std::string buffer;
-
-        std::cout << "\nEnter firstname: ";
-        std::cin >> buffer;
-        if (validSTR(buffer)) firstname = buffer;
-
-        std::cout << "Enter secondname: ";
-        std::cin >> buffer;
-        if (validSTR(buffer)) secondname = buffer;
-
-        std::cout << "Enter thirdname: ";
-        std::cin >> buffer;
-        if (validSTR(buffer)) thirdname = buffer;
-    }
-
-    void show() const
-    {
-        std::cout << "Full name: "
-                  << firstname << " "
-                  << secondname << " "
-                  << thirdname << "\n";
-
-        std::cout << "Location: City: " << city << " Country: " << country << "\n";
-
-        std::cout << "Education: Colleg: " << colleg << " Major: " << major << "\n";
+        in.read(name, sizeof(name));
+        in.read((char*)&age, sizeof(age));
+        in.read((char*)&grade, sizeof(grade));
     }
 };
